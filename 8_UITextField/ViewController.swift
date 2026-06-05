@@ -108,6 +108,7 @@ extension ViewController: UITextFieldDelegate {
             print("3 - textFieldShouldEndEditing №\(textField.tag)")
             
             if textField.text!.count < 8 {
+                passLabel.text = "your password must be more then 7 charecters long"
                 return false
             }
             return true
