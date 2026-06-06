@@ -29,6 +29,7 @@ class ViewController: UIViewController {
         let textField = UITextField()
         textField.placeholder = "your mail"
         textField.borderStyle = .roundedRect
+        textField.clearButtonMode = .always
         textField.translatesAutoresizingMaskIntoConstraints = false
         
         return textField
@@ -38,6 +39,8 @@ class ViewController: UIViewController {
         let textField = UITextField()
         textField.placeholder = "your pass"
         textField.borderStyle = .roundedRect
+        textField.isSecureTextEntry = true
+        textField.clearButtonMode = .whileEditing
         
         textField.translatesAutoresizingMaskIntoConstraints = false
         
@@ -55,6 +58,9 @@ class ViewController: UIViewController {
         mailField.delegate = self
         passField.delegate = self
         
+        mailField.tag = 1
+        passField.tag = 2
+        
         view.addSubview(mailField)
         view.addSubview(passField)
         view.addSubview(mailLabel)
@@ -65,16 +71,19 @@ class ViewController: UIViewController {
         NSLayoutConstraint.activate([
             mailField.centerXAnchor.constraint(equalTo: view.centerXAnchor),
             mailField.centerYAnchor.constraint(equalTo: view.centerYAnchor),
+            mailField.widthAnchor.constraint(equalToConstant: 250),
             
             
             passField.centerXAnchor.constraint(equalTo: view.centerXAnchor),
             passField.centerYAnchor.constraint(equalTo: view.centerYAnchor, constant: 80),
+            passField.widthAnchor.constraint(equalToConstant: 250),
             
             mailLabel.centerXAnchor.constraint(equalTo: view.centerXAnchor),
             mailLabel.bottomAnchor.constraint(equalTo: mailField.topAnchor, constant: -10),
             
             passLabel.centerXAnchor.constraint(equalTo: view.centerXAnchor),
             passLabel.bottomAnchor.constraint(equalTo: passField.topAnchor, constant: -10)
+            
         ])
     }
     
@@ -107,9 +116,17 @@ extension ViewController: UITextFieldDelegate {
         func textFieldShouldEndEditing(_ textField: UITextField) -> Bool {
             print("3 - textFieldShouldEndEditing №\(textField.tag)")
             
-            if textField.text!.count < 8 {
-                passLabel.text = "your password must be more then 7 charecters long"
-                return false
+            if textField == passField {
+                if (textField.text ?? "").count < 8 {
+                    passLabel.text = "your password must be\nmore than 7 characters long"
+                    passLabel.textColor = .red
+                    passLabel.numberOfLines = 0
+                    return false
+                } else {
+                    passLabel.text = "pass"
+                    passLabel.textColor = .black
+                    passLabel.numberOfLines = 1
+                }
             }
             return true
         }
@@ -131,6 +148,17 @@ extension ViewController: UITextFieldDelegate {
         // MARK: - 5
         func textField(_ textField: UITextField, shouldChangeCharactersIn range: NSRange, replacementString string: String) -> Bool {
             print("5 - textField №\(textField.tag)")
+            
+            if textField == mailField {
+                if string == "@" {
+                    if (textField.text ?? "").contains("@") {
+                        return false
+                    }
+                    textField.text = (textField.text ?? "") + "@mail.ru"
+                    return false
+                }
+            }
+            
             return true
         }
         
@@ -143,11 +171,6 @@ extension ViewController: UITextFieldDelegate {
         // MARK: - 6
         func textFieldShouldClear(_ textField: UITextField) -> Bool {
             print("6 - textFieldShouldClear №\(textField.tag)")
-            
-            if textField.text == "123" {
-                textField.text = "123456"
-                return false
-            }
             return true
         }
         
